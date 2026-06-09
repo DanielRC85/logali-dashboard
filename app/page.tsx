@@ -171,6 +171,9 @@ export default function Dashboard() {
                 cursor="pointer"
                 onClick={(data: unknown) => {
                   const item = data as { curso: string }
+                  // Fix 2: al seleccionar curso, resetea el filtro de estado
+                  // para evitar tabla vacía cuando el tab activo no tiene pagos de ese curso
+                  setFiltro('todos')
                   setCursoFiltro(cursoFiltro === item.curso ? null : item.curso)
                 }}
               >
@@ -197,7 +200,12 @@ export default function Dashboard() {
             {tabs.map(tab => (
               <button
                 key={tab.value}
-                onClick={() => setFiltro(tab.value)}
+                onClick={() => {
+                  // Fix 1: al cambiar tab de estado, limpia el filtro de curso
+                  // para evitar tabla vacía cuando el curso seleccionado no tiene ese estado
+                  setFiltro(tab.value)
+                  setCursoFiltro(null)
+                }}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                   filtro === tab.value
                     ? 'bg-blue-600 text-white shadow-sm'
@@ -253,7 +261,7 @@ export default function Dashboard() {
             {pagosFiltrados.length === 0 && (
               <div className="text-center py-12 text-slate-400">
                 <p className="text-2xl mb-2">🔍</p>
-                <p className="text-sm">Sin resultados para &ldquo;{busqueda}&rdquo;</p>
+                <p className="text-sm">Sin resultados para &ldquo;{busqueda || cursoFiltro}&rdquo;</p>
               </div>
             )}
           </div>
